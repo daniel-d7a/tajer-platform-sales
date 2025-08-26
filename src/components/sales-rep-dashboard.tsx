@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import {
@@ -266,7 +266,29 @@ function AddStoreDialog() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [isAssigning, setIsAssigning] = useState<number | null>(null);
-
+  useEffect(() =>{
+    const fetchUserData = async () =>{
+      const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/auth/login', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    phone: '+12345678',
+    passwordHash: '12345678'
+  })
+})
+    const response = data.json();
+    console.log(response)
+    }
+    const fetchData = async () =>{
+      const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/sales/dashboard');
+      const res = data.json();
+      console.log(res)
+    }
+    fetchUserData()
+    fetchData()
+  },[])
   const filteredAvailableStores = availableStores.filter(
     store =>
       store.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
