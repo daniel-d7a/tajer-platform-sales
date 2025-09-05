@@ -827,4 +827,4 @@ export function SalesRepDashboard() {
       </main>
     </div>
   );
-}
+};
