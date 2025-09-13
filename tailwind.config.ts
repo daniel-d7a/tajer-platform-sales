@@ -75,6 +75,9 @@ const config: Config = {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
+      fontFamily: {
+        cairo: ['Cairo', 'sans-serif'], 
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],

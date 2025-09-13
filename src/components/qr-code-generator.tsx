@@ -9,7 +9,7 @@ interface QRCodeGeneratorProps {
 
 export function QRCodeGenerator({ value, size = 200 }: QRCodeGeneratorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-
+ 
   useEffect(() => {
     if (!canvasRef.current) return
 
@@ -53,5 +53,5 @@ export function QRCodeGenerator({ value, size = 200 }: QRCodeGeneratorProps) {
       <p className="text-sm text-gray-600 text-center max-w-xs">امسح رمز QR هذا للوصول إلى رابط الإحالة</p>
       <p className="text-xs text-gray-400 font-mono break-all max-w-xs">{value}</p>
     </div>
-  )
-}
+  );
+};
