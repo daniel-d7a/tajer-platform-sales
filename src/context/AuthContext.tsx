@@ -57,7 +57,7 @@ useEffect(() => {
       } else {
         throw new Error("Token expired");
       }
-    } catch (error) {
+    } catch  {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
       setUser(null);
@@ -88,11 +88,11 @@ useEffect(() => {
 
     if (!response.ok) {
       toast.error("حصل خطأ أثناء تسجيل الدخول، جرّب مرة أخرى.");
-      return null;
+      throw new Error("Login failed");    
     }
 
     const data = await response.json();
-    
+
     if (data.token) {
       localStorage.setItem("authToken", data.token);
     }
