@@ -88,11 +88,11 @@ useEffect(() => {
 
     if (!response.ok) {
       toast.error("حصل خطأ أثناء تسجيل الدخول، جرّب مرة أخرى.");
-      return;
+      return null;
     }
 
     const data = await response.json();
-
+    
     if (data.token) {
       localStorage.setItem("authToken", data.token);
     }
