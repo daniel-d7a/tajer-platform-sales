@@ -43,12 +43,13 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md space-y-8 border border-green-500 rounded-xl py-24 px-16 shadow-xl">
+      <div className="w-full max-w-md space-y-8 border border-[hsl(155,35%,45%)] rounded-xl py-24 px-16 shadow-xl">
+   
         <div>
-          <h1 className="text-center text-3xl font-bold tracking-tight text-gray-900 font-arabic">
-            لوحة تحكم تاجر
+          <h1 className="text-center text-2xl font-bold tracking-tight text-gray-900 font-arabic">
+            لوحة تحكم مندوب المبيعات
           </h1>
-          <p className="text-center text-sm text-gray-600 mt-2">
+          <p className="text-center text-sm text-gray-600 mt-2 font-bold  font-arabic">
              لمندوبي المبيعات فقط
           </p>
         </div>
@@ -73,7 +74,7 @@ export default function Login() {
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="relative block w-full appearance-none rounded-t-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-green-500 focus:outline-none focus:ring-green-500 sm:text-sm"
+                  className="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-[hsl(155, 91%, 58%)] focus:outline-none focus:[hsl(155, 91%, 58%)] sm:text-sm"
                   placeholder="رقم الهاتف"
                 />
               </div>
@@ -94,7 +95,7 @@ export default function Login() {
                   required
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="relative block w-full appearance-none rounded-b-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-green-500 focus:outline-none focus:ring-green-500 sm:text-sm"
+                  className="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-green-500 focus:outline-none focus:ring-green-500 sm:text-sm"
                   placeholder="كلمة المرور"
                 />
               </div>
@@ -105,7 +106,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isSubmitting || isAuthLoading}
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-green-500 py-2 px-4 text-sm font-medium text-white hover:bg-green-500/90 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-green-500/50"
+              className="group relative flex w-full cursor-pointer justify-center rounded-md border border-transparent bg-[hsl(155,35%,45%)] py-2 px-4 text-sm font-medium text-white hover:bg-[hsl(155,35%,45%)]/90  focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-[hsl(155,35%,45%)] /50"
             >
               {isSubmitting || isAuthLoading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
             </button>

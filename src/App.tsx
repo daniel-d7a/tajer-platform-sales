@@ -2,6 +2,7 @@ import './App.css';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SalesRepDashboard } from './components/sales-rep-dashboard';
 import Login from './components/login';
+import RegisterSalesReps from './components/register-sales-reps';
 import { useAuth,AuthProvider } from './context/AuthContext';
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -49,6 +50,14 @@ export default function App() {
             element={
               <PublicRoute>
                 <Login />
+              </PublicRoute>
+            } 
+          />
+            <Route 
+            path="/register-sales-reps" 
+            element={
+              <PublicRoute>
+                <RegisterSalesReps />
               </PublicRoute>
             } 
           />

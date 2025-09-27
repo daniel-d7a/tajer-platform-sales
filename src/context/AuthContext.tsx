@@ -40,7 +40,6 @@ useEffect(() => {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`, 
           },
         }
       );
@@ -62,7 +61,6 @@ useEffect(() => {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
       setUser(null);
-      // ✅ هنا ممكن ترجعه للصفحة /login
       window.location.href = "/login";
     } finally {
       setIsLoading(false);

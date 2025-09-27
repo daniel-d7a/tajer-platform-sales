@@ -278,7 +278,7 @@ const data = stored ? JSON.parse(stored) : null;
                         امسح رمز QR هذا للوصول إلى رابط الإحالة الخاص بك
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="flex justify-center py-4">
+                    <div className="flex justify-center py-5">
                       <QRCodeGenerator value={`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`} />
                     </div>
                   </DialogContent>
