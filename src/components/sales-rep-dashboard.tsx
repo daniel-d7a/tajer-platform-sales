@@ -28,9 +28,7 @@ import {
   Users,
   MessageCircle,
   CheckCircle,
-  Clock,
   XCircle,
-  AlertCircle,
   Search,
   User,
 
@@ -46,7 +44,6 @@ import {
 } from '../components/ui/dialog';
 import { QRCodeGenerator } from './qr-code-generator';
 
-// أنواع البيانات حسب الـ response
 export interface OverviewDataType {
   registeredMerchantsCount: number;
   activeMerchantsCount: number;
@@ -65,6 +62,7 @@ export interface MerchantType {
   role?: "ADMIN" | "USER" | string;
   walletBalance?: number | null;
   isActive: boolean | string;
+  deliveredOrdersCount?: number;
   createdAt: string | null;
   referredByRepId?: number | null;
   referralCode?: string | null;
@@ -88,40 +86,25 @@ export interface MerchantsResponse {
   };
 }
 
-interface UserData {
-  commercialName: string;
-  referralCode: string;
-}
 
-function getStatusBadge(status: string) {
+function getStatusBadge(isActive: boolean | string) {
   const statusConfig = {
     active: {
-      label: 'Active',
+      label: "Active",
       className:
-        'bg-[#4c9b7a] hover:bg-[#4c9b7a]/80 text-white border-[#4c9b7a]',
+        "bg-[#4c9b7a] hover:bg-[#4c9b7a]/80 text-white border-[#4c9b7a]",
       icon: CheckCircle,
     },
-    registered: {
-      label: 'Registered',
-      className: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
-      icon: Clock,
-    },
-    pending: {
-      label: 'Pending',
-      className:
-        'bg-[#de703f]/10 text-[#de703f] border-[#de703f]/30 hover:bg-[#de703f]/20',
-      icon: AlertCircle,
-    },
     inactive: {
-      label: 'Inactive',
-      className: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100',
+      label: "Inactive",
+      className:
+        "bg-red-50 text-red-700 border-red-200 hover:bg-red-100",
       icon: XCircle,
     },
   };
 
-  const config =
-    statusConfig[status as keyof typeof statusConfig] ||
-    statusConfig.registered;
+  const isTrue = isActive === true || isActive === "true";
+  const config = isTrue ? statusConfig.active : statusConfig.inactive;
   const IconComponent = config.icon;
 
   return (
@@ -131,6 +114,7 @@ function getStatusBadge(status: string) {
     </Badge>
   );
 }
+
 
 function copyToClipboard(text: string) {
   navigator.clipboard.writeText(text);
@@ -143,32 +127,12 @@ function shareOnWhatsApp(link: string) {
 }
 
 export function SalesRepDashboard() {
-  const [userData, setUserData] = useState<UserData | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [overviewData, setOverviewData] = useState<OverviewDataType | null>(null);
   const [merchantData, setMerchantData] = useState<MerchantType[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        // Only for demo, never hardcode credentials in production!
-        const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/auth/login', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            phone: '+14514672684',
-            passwordHash: '12345678'
-          })
-        });
-        const response = await data.json();
-        setUserData(response.user);
-      } catch  {
-        setUserData(null);
-      }
-    };
 
     const fetchMerchant = async () => {
       try {
@@ -193,12 +157,14 @@ export function SalesRepDashboard() {
 
     setLoading(true);
     Promise.all([
-      fetchUserData(),
       fetchMerchant(),
       fetchOverviewData()
     ]).finally(() => setLoading(false));
   }, []);
 
+    const stored = localStorage.getItem("user");
+
+const data = stored ? JSON.parse(stored) : null;
   // Filter merchants by search term
   const filteredMerchants = merchantData.filter(store => {
     if (!searchTerm.trim()) return true;
@@ -237,10 +203,10 @@ export function SalesRepDashboard() {
               <div className="flex items-center space-x-2 space-x-reverse text-sm text-gray-600">
                 <User className="w-4 h-4" />
                 <span className="font-medium">
-                  {userData?.commercialName ?? '---'}
+                  {data?.commercialName ?? '---'}
                 </span>
                 <span className="text-gray-400">|</span>
-                <span>الرقم: {userData?.referralCode ?? '---'}</span>
+                <span>الرقم: {data?.id ?? '---'}</span>
               </div>
             </div>
           </div>
@@ -254,9 +220,9 @@ export function SalesRepDashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                أهلاً بعودتك، {userData?.commercialName ?? '---'}!
+                أهلاً بعودتك، {data?.commercialName ?? '---'}!
               </h2>
-              <p className="text-gray-600 font-cairo">
+              <p className="text-gray-600 font-simibold">
                 تتبع إحالاتك وأرباح العمولات
               </p>
             </div>
@@ -269,19 +235,19 @@ export function SalesRepDashboard() {
                 <Link2 className="h-5 w-5" />
                 رابط الإحالة الخاص بك
               </CardTitle>
-              <CardDescription className='font-cairo '>
+              <CardDescription className='font-simibold'>
                 شارك هذا الرابط لتحصل على عمولة عن كل متجر يقوم بطلبه الأول
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="flex items-center space-x-3 mb-4">
                 <Input
-                  value={`https://tajer-jo.com/en/register?referralCode=${userData?.referralCode ?? ''}`}
+                  value={`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`}
                   readOnly
                   className="font-mono text-sm border-gray-300 focus:border-[#4c9b7a] focus:ring-[#4c9b7a] bg-gray-50"
                 />
                 <Button
-                  onClick={() => copyToClipboard(`https://tajer-jo.com/en/register?referralCode=${userData?.referralCode ?? ''}`)}
+                  onClick={() => copyToClipboard(`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`)}
                   variant="outline"
                   className="border-[#de703f] text-[#de703f] hover:bg-[#de703f] hover:text-white shrink-0 cursor-pointer"
                 >
@@ -289,7 +255,7 @@ export function SalesRepDashboard() {
                   نسخ
                 </Button>
                 <Button
-                  onClick={() => shareOnWhatsApp(`https://tajer-jo.com/en/register?referralCode=${userData?.referralCode ?? ''}`)}
+                  onClick={() => shareOnWhatsApp(`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`)}
                   className="bg-[#4c9b7a] hover:bg-[#4c9b7a]/90 text-white shrink-0 cursor-pointer"
                 >
                   <MessageCircle className="h-4 w-4 ml-2" />
@@ -313,7 +279,7 @@ export function SalesRepDashboard() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="flex justify-center py-4">
-                      <QRCodeGenerator value={`https://tajer-jo.com/en/register?referralCode=${userData?.referralCode ?? ''}`} />
+                      <QRCodeGenerator value={`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`} />
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -365,7 +331,6 @@ export function SalesRepDashboard() {
                   {overviewData?.totalCommission ?? 0} دينار
                 </div>
                 <p className="text-sm text-gray-600">
-                  {/* العمولة لكل متجر نشط */}
                   5 دينار لكل متجر نشط
                 </p>
               </CardContent>
@@ -410,9 +375,7 @@ export function SalesRepDashboard() {
                         <TableHead className="font-semibold text-gray-700">
                           اسم المتجر
                         </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          المالك
-                        </TableHead>
+                    
                         <TableHead className="font-semibold text-gray-700">
                           التواصل
                         </TableHead>
@@ -440,9 +403,7 @@ export function SalesRepDashboard() {
                             <TableCell className="font-medium text-gray-900">
                               {store.commercialName}
                             </TableCell>
-                            <TableCell className="text-gray-700">
-                              {store.ownerName}
-                            </TableCell>
+                           
                             <TableCell>
                               <div className="space-y-1">
                                 <div className="text-sm text-gray-600">
@@ -454,15 +415,15 @@ export function SalesRepDashboard() {
                               </div>
                             </TableCell>
                             <TableCell className="text-gray-700">
-                              {store.createdAt ?? '--'}
+                              {store.createdAt?.split('T')[0].split('-').reverse().join('-') ?? '--'}
                             </TableCell>
                             <TableCell>
-                              {getStatusBadge(store.status)}
+                              {getStatusBadge(store.isActive)}
                             </TableCell>
                             <TableCell className="text-gray-700">
                               <div className="space-y-1">
                                 <div className="font-medium">
-                                  {store.totalOrders ?? 0} طلبات
+                                  {store.deliveredOrdersCount ?? 0} طلبات
                                 </div>
                                 {store.firstOrderDate && (
                                   <div className="text-xs text-gray-500">
@@ -485,12 +446,12 @@ export function SalesRepDashboard() {
                             <TableCell>
                               <span
                                 className={`font-cairo ${
-                                  store.status === 'active'
+                                  store.isActive === 'active'
                                     ? 'text-[#4c9b7a]'
                                     : 'text-gray-400'
                                 }`}
                               >
-                                {store.status === 'active'
+                                {store.isActive === 'active'
                                   ? `5 دينار`
                                   : '0 دينار'}
                               </span>
