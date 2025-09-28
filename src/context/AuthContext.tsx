@@ -88,7 +88,6 @@ useEffect(() => {
 
     if (!response.ok) {
       toast.error("حصل خطأ أثناء تسجيل الدخول، جرّب مرة أخرى.");
-      throw new Error("Login failed");    
     }
 
     const data = await response.json();
