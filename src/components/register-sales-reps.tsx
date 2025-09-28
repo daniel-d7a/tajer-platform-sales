@@ -23,7 +23,6 @@ export default function RegisterSalesReps() {
     city: '',
     area: '',
     password: '',
-    referralCode: searchParams.get('referralCode') || '',
     termsAccepted: false,
   });
 
@@ -74,7 +73,6 @@ export default function RegisterSalesReps() {
       password: '',
       termsAccepted: '',
     };
-
     if (formData.username.length < 3) {
       newErrors.username = 'يجب أن يكون اسم المستخدم 3 أحرف على الأقل';
     }
@@ -236,7 +234,7 @@ export default function RegisterSalesReps() {
           businessType: 'other',
           role: 'SALES_REP',
           referredByRepId: null,
-          referralCode: formData.referralCode || null,
+          referralCode: null,
         })
       });
 
@@ -259,14 +257,13 @@ export default function RegisterSalesReps() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border-2 border-[hsl(155,35%,45%)] overflow-hidden">
+    <div className="w-full min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="max-w-xl w-full bg-white rounded-2xl shadow-lg border-2 border-[hsl(155,35%,45%)] overflow-hidden">
         <div className="p-8">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-gray-900">إنشاء حساب مندوب مبيعات</h1>
             <p className="text-gray-600 mt-2">املأ البيانات التالية لإنشاء حساب جديد</p>
           </div>
-
           <form onSubmit={onSubmit} className="space-y-6" dir="rtl">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">اسم المستخدم</label>
@@ -410,20 +407,6 @@ export default function RegisterSalesReps() {
               />
               {errors.password && <div className="text-red-600 text-sm">{errors.password}</div>}
             </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">كود الإحالة (اختياري)</label>
-              <input
-                type="text"
-                name="referralCode"
-                value={formData.referralCode}
-                onChange={handleInputChange}
-                disabled={isLoading}
-                placeholder="أدخل كود الإحالة إذا كان متوفر"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(155,35%,45%)] focus:border-transparent disabled:opacity-50"
-              />
-            </div>
-
             <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
               <input
                 type="checkbox"
