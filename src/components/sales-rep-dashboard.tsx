@@ -31,8 +31,9 @@ import {
   XCircle,
   Search,
   User,
-
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import {
   Dialog,
@@ -87,7 +88,6 @@ export interface MerchantsResponse {
   };
 }
 
-
 function getStatusBadge(isActive: boolean | string) {
   const statusConfig = {
     active: {
@@ -116,9 +116,9 @@ function getStatusBadge(isActive: boolean | string) {
   );
 }
 
-
 function copyToClipboard(text: string) {
   navigator.clipboard.writeText(text);
+  toast.success('تم نسخ الرابط');
 }
 
 function shareOnWhatsApp(link: string) {
@@ -132,36 +132,56 @@ export function SalesRepDashboard() {
   const [overviewData, setOverviewData] = useState<OverviewDataType | null>(null);
   const [merchantData, setMerchantData] = useState<MerchantType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [bonus,setBonus] = useState(0)
-  useEffect(() => {
+  const [bonus, setBonus] = useState(0);
+  
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
+  useEffect(() => {
     const fetchMerchant = async () => {
       try {
-        const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/sales/merchants?page=&limit=', { credentials: 'include' });
-        const res = await data.json();
-        // Fallback to [] if not array
+        const data = await fetch(
+          `https://tajer-backend.tajerplatform.workers.dev/api/sales/merchants?page=${currentPage}&limit=${pageSize}&search=${searchTerm}`, 
+          { credentials: 'include' }
+        );
+        const res: MerchantsResponse = await data.json();
+        
         setMerchantData(Array.isArray(res.data) ? res.data : []);
+        
+        // Update pagination from meta
+        if (res.meta) {
+          setTotalItems(res.meta.total || 0);
+          setCurrentPage(res.meta.page || currentPage);
+          setPageSize(res.meta.per_page || pageSize);
+          setTotalPages(res.meta.last_page || 1);
+        }
       } catch {
         setMerchantData([]);
+        toast.error('حدث خطأ في جلب بيانات المتاجر');
       }
     };
-    const fetchSettingsData = async () =>{
-          try {
-        const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/admin/settings')
+
+    const fetchSettingsData = async () => {
+      try {
+        const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/admin/settings');
         const res = await data.json();
-        setBonus(res.referralBonus)
+        setBonus(res.referralBonus || 0);
       } catch {
-        toast.error('حدث خطا في جلب البيانات جرب مره اخري')
-        setMerchantData([]);
+        toast.error('حدث خطا في جلب البيانات جرب مره اخري');
       }
-    }
+    };
+
     const fetchOverviewData = async () => {
       try {
         const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/sales/dashboard', { credentials: 'include' });
         const res = await data.json();
         setOverviewData(res);
-      } catch  {
+      } catch {
         setOverviewData(null);
+        toast.error('حدث خطأ في جلب بيانات النظرة العامة');
       }
     };
 
@@ -171,22 +191,39 @@ export function SalesRepDashboard() {
       fetchOverviewData(),
       fetchSettingsData()
     ]).finally(() => setLoading(false));
-  }, []);
+  }, [currentPage, pageSize, searchTerm]);
 
-    const stored = localStorage.getItem("user");
+  const stored = localStorage.getItem("user");
+  const data = stored ? JSON.parse(stored) : null;
 
-const data = stored ? JSON.parse(stored) : null;
-  // Filter merchants by search term
-  const filteredMerchants = merchantData.filter(store => {
-    if (!searchTerm.trim()) return true;
-    const term = searchTerm.toLowerCase();
-    return (
-      (store.commercialName || '').toLowerCase().includes(term) ||
-      (store.ownerName || '').toLowerCase().includes(term) ||
-      (store.email || '').toLowerCase().includes(term) ||
-      (store.phone || '').toLowerCase().includes(term)
-    );
-  });
+  // Pagination handlers
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+
+  // Generate page numbers for pagination
+  const generatePageNumbers = () => {
+    const pages = [];
+    const maxVisiblePages = 5;
+    
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    
+    return pages;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
@@ -380,92 +417,164 @@ const data = stored ? JSON.parse(stored) : null;
                     <Loader2 className="h-8 w-8 text-[#4c9b7a] animate-spin" />
                   </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-gray-50">
-                        <TableHead className="font-semibold text-gray-700">
-                          اسم المتجر
-                        </TableHead>
-                    
-                        <TableHead className="font-semibold text-gray-700">
-                          التواصل
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          تاريخ التسجيل
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          الحالة
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          الطلبات
-                        </TableHead>
-                       
-                        <TableHead className="font-semibold text-gray-700">
-                          العمولة
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredMerchants.length > 0 ? (
-                        filteredMerchants.map(store => (
-                          <TableRow key={store.id} className="hover:bg-gray-50">
-                            <TableCell className="font-medium text-gray-900">
-                              {store.commercialName}
-                            </TableCell>
-                           
-                            <TableCell>
-                              <div className="space-y-1">
-                                <div className="text-sm text-gray-600">
-                                  {store.email ?? '--'}
-                                </div>
-                                <div className="text-sm text-gray-500">
-                                  {store.phone ?? '--'}
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-gray-700">
-                              {store.createdAt?.split('T')[0].split('-').reverse().join('-') ?? '--'}
-                            </TableCell>
-                            <TableCell>
-                              {getStatusBadge(store.isActive)}
-                            </TableCell>
-                            <TableCell className="text-gray-700">
-                              <div className="space-y-1">
-                                <div className="font-medium">
-                                  {store.deliveredOrdersCount ?? 0} طلبات
-                                </div>
-                                {store.firstOrderDate && (
-                                  <div className="text-xs text-gray-500">
-                                    الأول: {store.firstOrderDate}
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-gray-50">
+                          <TableHead className="font-semibold text-gray-700">
+                            اسم المتجر
+                          </TableHead>
+                          <TableHead className="font-semibold text-gray-700">
+                            التواصل
+                          </TableHead>
+                          <TableHead className="font-semibold text-gray-700">
+                            تاريخ التسجيل
+                          </TableHead>
+                          <TableHead className="font-semibold text-gray-700">
+                            الحالة
+                          </TableHead>
+                          <TableHead className="font-semibold text-gray-700">
+                            الطلبات
+                          </TableHead>
+                          <TableHead className="font-semibold text-gray-700">
+                            العمولة
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {merchantData.length > 0 ? (
+                          merchantData.map(store => (
+                            <TableRow key={store.id} className="hover:bg-gray-50">
+                              <TableCell className="font-medium text-gray-900">
+                                {store.commercialName}
+                              </TableCell>
+                              <TableCell>
+                                <div className="space-y-1">
+                                  <div className="text-sm text-gray-600">
+                                    {store.email ?? '--'}
                                   </div>
-                                )}
-                              </div>
-                            </TableCell>
-                           
-                            <TableCell>
-                              <span
-                                className={`font-cairo ${
-                                  store.isActive === 'active'
-                                    ? 'text-[#4c9b7a]'
-                                    : 'text-gray-400'
-                                }`}
-                              >
-                                {store.isActive === 'active'
-                                  ? `5 دينار`
-                                  : '0 دينار'}
-                              </span>
+                                  <div className="text-sm text-gray-500">
+                                    {store.phone ?? '--'}
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-gray-700">
+                                {store.createdAt?.split('T')[0].split('-').reverse().join('-') ?? '--'}
+                              </TableCell>
+                              <TableCell>
+                                {getStatusBadge(store.isActive)}
+                              </TableCell>
+                              <TableCell className="text-gray-700">
+                                <div className="space-y-1">
+                                  <div className="font-medium">
+                                    {store.deliveredOrdersCount ?? 0} طلبات
+                                  </div>
+                                  {store.firstOrderDate && (
+                                    <div className="text-xs text-gray-500">
+                                      الأول: {store.firstOrderDate}
+                                    </div>
+                                  )}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <span
+                                  className={`font-cairo ${
+                                    store.isActive === 'active'
+                                      ? 'text-[#4c9b7a]'
+                                      : 'text-gray-400'
+                                  }`}
+                                >
+                                  {store.isActive === 'active'
+                                    ? `${bonus} دينار`
+                                    : '0 دينار'}
+                                </span>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        ) : (
+                          <TableRow>
+                            <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                              لم يتم العثور على متاجر  قم بدعوه المزيد الآن
                             </TableCell>
                           </TableRow>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-                            لم يتم العثور على متاجر  قم بدعوه المزيد الآن
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
+                        )}
+                      </TableBody>
+                    </Table>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                      <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                        <div className="flex-1 flex justify-between sm:hidden">
+                          <button
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            disabled={currentPage <= 1}
+                            className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                          >
+                            السابق
+                          </button>
+                          <button
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            disabled={currentPage >= totalPages}
+                            className="mr-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                          >
+                            التالي
+                          </button>
+                        </div>
+                        <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                          <div>
+                            <p className="text-sm text-gray-700">
+                              عرض <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> إلى{" "}
+                              <span className="font-medium">
+                                {Math.min(currentPage * pageSize, totalItems)}
+                              </span>{" "}
+                              من <span className="font-medium">{totalItems}</span> نتيجة
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <select
+                              value={pageSize}
+                              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                              className="border border-gray-300 rounded-md px-3 py-1 text-sm cursor-pointer"
+                            >
+                              <option value={10}>10</option>
+                              <option value={25}>25</option>
+                              <option value={50}>50</option>
+                              <option value={100}>100</option>
+                            </select>
+                            <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                              <button
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage <= 1}
+                                className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                              >
+                                <ChevronRight className="h-5 w-5" />
+                              </button>
+                              {generatePageNumbers().map((page) => (
+                                <button
+                                  key={page}
+                                  onClick={() => handlePageChange(page)}
+                                  className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium cursor-pointer ${
+                                    currentPage === page
+                                      ? "z-10 bg-[#4c9b7a] border-[#4c9b7a] text-white"
+                                      : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
+                                  }`}
+                                >
+                                  {page}
+                                </button>
+                              ))}
+                              <button
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage >= totalPages}
+                                className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                              >
+                                <ChevronLeft className="h-5 w-5" />
+                              </button>
+                            </nav>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </CardContent>
