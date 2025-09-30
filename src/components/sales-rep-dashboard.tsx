@@ -43,6 +43,7 @@ import {
   DialogTrigger,
 } from '../components/ui/dialog';
 import { QRCodeGenerator } from './qr-code-generator';
+import toast from 'react-hot-toast';
 
 export interface OverviewDataType {
   registeredMerchantsCount: number;
@@ -131,7 +132,7 @@ export function SalesRepDashboard() {
   const [overviewData, setOverviewData] = useState<OverviewDataType | null>(null);
   const [merchantData, setMerchantData] = useState<MerchantType[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const [bonus,setBonus] = useState(0)
   useEffect(() => {
 
     const fetchMerchant = async () => {
@@ -144,7 +145,16 @@ export function SalesRepDashboard() {
         setMerchantData([]);
       }
     };
-
+    const fetchSettingsData = async () =>{
+          try {
+        const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/admin/settings')
+        const res = await data.json();
+        setBonus(res.referralBonus)
+      } catch {
+        toast.error('حدث خطا في جلب البيانات جرب مره اخري')
+        setMerchantData([]);
+      }
+    }
     const fetchOverviewData = async () => {
       try {
         const data = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/sales/dashboard', { credentials: 'include' });
@@ -158,7 +168,8 @@ export function SalesRepDashboard() {
     setLoading(true);
     Promise.all([
       fetchMerchant(),
-      fetchOverviewData()
+      fetchOverviewData(),
+      fetchSettingsData()
     ]).finally(() => setLoading(false));
   }, []);
 
@@ -331,7 +342,7 @@ const data = stored ? JSON.parse(stored) : null;
                   {overviewData?.totalCommission ?? 0} دينار
                 </div>
                 <p className="text-sm text-gray-600">
-                  5 دينار لكل متجر نشط
+                  {bonus} دينار لكل متجر نشط
                 </p>
               </CardContent>
             </Card>
@@ -388,9 +399,7 @@ const data = stored ? JSON.parse(stored) : null;
                         <TableHead className="font-semibold text-gray-700">
                           الطلبات
                         </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          آخر طلب
-                        </TableHead>
+                       
                         <TableHead className="font-semibold text-gray-700">
                           العمولة
                         </TableHead>
@@ -432,17 +441,7 @@ const data = stored ? JSON.parse(stored) : null;
                                 )}
                               </div>
                             </TableCell>
-                            <TableCell className="text-gray-700">
-                              {store.lastOrderDate ? (
-                                <span className="text-sm">
-                                  {store.lastOrderDate}
-                                </span>
-                              ) : (
-                                <span className="text-sm text-gray-400">
-                                  لا توجد طلبات بعد
-                                </span>
-                              )}
-                            </TableCell>
+                           
                             <TableCell>
                               <span
                                 className={`font-cairo ${

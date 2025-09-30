@@ -1,3 +1,4 @@
+// Login.tsx
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +11,7 @@ export default function Login() {
   const { login, isLoading: isAuthLoading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     
@@ -17,21 +19,58 @@ export default function Login() {
       toast.error('من فضلك أدخل رقم الهاتف وكلمة المرور.');
       return;
     }
+    
     setIsSubmitting(true);
     const loadingToast = toast.loading('جاري تسجيل الدخول...');
 
     try {
-      await login({ phone, passwordHash: password });
+      const response = await fetch(
+        "https://tajer-backend.tajerplatform.workers.dev/api/auth/login",
+        {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ phone, passwordHash: password }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.message?.includes("user is not active") || data.message?.includes("not active")) {
+          throw new Error("USER_NOT_ACTIVE");
+        } else if (data.message?.includes("Invalid credentials") || data.message?.includes("incorrect")) {
+          throw new Error("INVALID_CREDENTIALS");
+        } else {
+          throw new Error(data.message || "فشل تسجيل الدخول");
+        }
+      }
+
+      if (data.token && data.user) {
+        login(data.user);
+        
+        toast.dismiss(loadingToast);
+        toast.success('تم تسجيل الدخول بنجاح!');
+        
+        if (data.user.role === "ADMIN") {
+          window.location.href = "https://tajer-admin-worker.tajerplatform.workers.dev/";
+        } else if (data.user.role === "MERCHANT") {
+          window.location.href = "https://tajer-jo.com/en/";
+        } else if (data.user.role === "SALES_REP") {
+          navigate('/');
+        }
+      } else {
+        throw new Error("بيانات المستخدم غير مكتملة");
+      }
       
-      toast.dismiss(loadingToast);
-      toast.success('تم تسجيل الدخول بنجاح!');
-      
-      navigate('/');
     } catch (error: any) {
       toast.dismiss(loadingToast);
       
-      if (error.message.includes('صلاحية')) {
-        toast.error('لا يمكن تسجيل الدخول. يرجى التحقق من صلاحية المستخدم.');
+      if (error.message === 'USER_NOT_ACTIVE') {
+        toast.error('حسابك لم يتم تفعيله من قبل الأدمن بعد، يرجى الانتظار');
+      } else if (error.message === 'Invalid phone number or password') {
+        toast.error('رقم الهاتف أو كلمة المرور غير صحيحة');
       } else {
         toast.error(error.message || 'فشل تسجيل الدخول. يرجى التحقق من البيانات والمحاولة مرة أخرى.');
       }
@@ -43,15 +82,15 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
       <div className="w-full max-w-md space-y-8 border border-[hsl(155,35%,45%)] rounded-xl py-24 px-16 shadow-xl">
-   
         <div>
           <h1 className="text-center text-2xl font-bold tracking-tight text-gray-900 font-arabic">
             لوحة تحكم مندوب المبيعات
           </h1>
-          <p className="text-center text-sm text-gray-600 mt-2 font-bold  font-arabic">
-             لمندوبي المبيعات فقط
+          <p className="text-center text-sm text-gray-600 mt-2 font-bold font-arabic">
+            لمندوبي المبيعات فقط
           </p>
         </div>
+        
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md -space-y-px">
             <div className="py-4">
@@ -73,7 +112,7 @@ export default function Login() {
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-[hsl(155, 91%, 58%)] focus:outline-none focus:[hsl(155, 91%, 58%)] sm:text-sm"
+                  className="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 pl-10 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-[hsl(155,91%,58%)] focus:outline-none focus:ring-[hsl(155,91%,58%)] sm:text-sm"
                   placeholder="رقم الهاتف"
                 />
               </div>
@@ -105,7 +144,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isSubmitting || isAuthLoading}
-              className="group relative flex w-full cursor-pointer justify-center rounded-md border border-transparent bg-[hsl(155,35%,45%)] py-2 px-4 text-sm font-medium text-white hover:bg-[hsl(155,35%,45%)]/90  focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-[hsl(155,35%,45%)] /50"
+              className="group relative flex w-full cursor-pointer justify-center rounded-md border border-transparent bg-[hsl(155,35%,45%)] py-2 px-4 text-sm font-medium text-white hover:bg-[hsl(155,35%,45%)]/90 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-[hsl(155,35%,45%)]/50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isSubmitting || isAuthLoading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
             </button>

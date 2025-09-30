@@ -3,7 +3,9 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { SalesRepDashboard } from './components/sales-rep-dashboard';
 import Login from './components/login';
 import RegisterSalesReps from './components/register-sales-reps';
-import { useAuth,AuthProvider } from './context/AuthContext';
+import { useAuth, AuthProvider } from './context/AuthContext';
+import { Toaster } from 'react-hot-toast';
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   
@@ -53,7 +55,7 @@ export default function App() {
               </PublicRoute>
             } 
           />
-            <Route 
+          <Route 
             path="/register-sales-reps" 
             element={
               <PublicRoute>
@@ -62,6 +64,7 @@ export default function App() {
             } 
           />
         </Routes>
+        <Toaster position="top-left" reverseOrder={false} />
       </div>
     </AuthProvider>
   );
