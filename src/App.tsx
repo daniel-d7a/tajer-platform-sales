@@ -5,7 +5,10 @@ import Login from './components/login';
 import RegisterSalesReps from './components/register-sales-reps';
 import { useAuth, AuthProvider } from './context/AuthContext';
 import { Toaster } from 'react-hot-toast';
-
+import Commision from './pages/Commision';
+import Merchant from './pages/Merchant';
+import Profile from './pages/Profile';
+import RepLayout from './components/layout/layout';
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   
@@ -16,7 +19,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-
   return user ? children : <Navigate to="/login" replace />;
 }
 
@@ -30,23 +32,14 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-
   return user ? <Navigate to="/" replace /> : children;
 }
 
-export default function App() {
+export default function App() { 
   return (
     <AuthProvider>
       <div className="App">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <SalesRepDashboard />
-              </ProtectedRoute>
-            }
-          />
           <Route 
             path="/login" 
             element={
@@ -61,6 +54,50 @@ export default function App() {
               <PublicRoute>
                 <RegisterSalesReps />
               </PublicRoute>
+            } 
+          />
+          
+          <Route 
+            path="/" 
+            element={
+              <ProtectedRoute>
+                <RepLayout>
+                  <SalesRepDashboard />
+                </RepLayout>
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
+            path="/merchant" 
+            element={
+              <ProtectedRoute>
+                <RepLayout>
+                  <Merchant />
+                </RepLayout>
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
+            path="/commision" 
+            element={
+              <ProtectedRoute>
+                <RepLayout>
+                  <Commision />
+                </RepLayout>
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
+            path="/profile" 
+            element={
+              <ProtectedRoute>
+                <RepLayout>
+                  <Profile />
+                </RepLayout>
+              </ProtectedRoute>
             } 
           />
         </Routes>

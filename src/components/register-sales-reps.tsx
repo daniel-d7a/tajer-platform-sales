@@ -23,6 +23,7 @@ export default function RegisterSalesReps() {
     city: '',
     area: '',
     password: '',
+    confirmPassword: '', // إضافة حقل تأكيد كلمة المرور
     termsAccepted: false,
   });
 
@@ -33,6 +34,7 @@ export default function RegisterSalesReps() {
     city: '',
     area: '',
     password: '',
+    confirmPassword: '', // إضافة خطأ لتأكيد كلمة المرور
     termsAccepted: '',
   });
 
@@ -71,8 +73,10 @@ export default function RegisterSalesReps() {
       city: '',
       area: '',
       password: '',
+      confirmPassword: '', // التحقق من تأكيد كلمة المرور
       termsAccepted: '',
     };
+
     if (formData.username.length < 3) {
       newErrors.username = 'يجب أن يكون اسم المستخدم 3 أحرف على الأقل';
     }
@@ -95,6 +99,11 @@ export default function RegisterSalesReps() {
 
     if (formData.password.length < 8) {
       newErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    }
+
+    // التحقق من تطابق كلمة المرور
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'كلمة المرور غير متطابقة';
     }
 
     if (!formData.termsAccepted) {
@@ -394,19 +403,37 @@ export default function RegisterSalesReps() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">كلمة المرور</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                disabled={isLoading}
-                placeholder="أدخل كلمة المرور"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(155,35%,45%)] focus:border-transparent disabled:opacity-50"
-              />
-              {errors.password && <div className="text-red-600 text-sm">{errors.password}</div>}
+            {/* كلمة المرور وتأكيدها */}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">كلمة المرور</label>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  disabled={isLoading}
+                  placeholder="أدخل كلمة المرور"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(155,35%,45%)] focus:border-transparent disabled:opacity-50"
+                />
+                {errors.password && <div className="text-red-600 text-sm">{errors.password}</div>}
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">تأكيد كلمة المرور</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleInputChange}
+                  disabled={isLoading}
+                  placeholder="أعد إدخال كلمة المرور"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(155,35%,45%)] focus:border-transparent disabled:opacity-50"
+                />
+                {errors.confirmPassword && <div className="text-red-600 text-sm">{errors.confirmPassword}</div>}
+              </div>
             </div>
+
             <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
               <input
                 type="checkbox"

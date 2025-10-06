@@ -1,19 +1,23 @@
 // AuthContext.tsx
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 
 interface User {
   id: string;
   phone: string;
   name: string;
   role: string;
-  token: string;
+  commercialName?: string;
+  city?: string;
+  area?: string;
+  businessType?: string;
+  isActive?: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (userData: User) => void;
+  login: (userData: User, token: string) => void;
   logout: () => void;
 }
 
@@ -22,47 +26,36 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const hasCheckedAuth = useRef(false); 
 
   useEffect(() => {
-    const checkAuthStatus = async () => {
+    if (hasCheckedAuth.current) return;
+    hasCheckedAuth.current = true;
+
+    const checkAuthStatus = () => {
       try {
         const token = localStorage.getItem("authToken");
         const storedUser = localStorage.getItem("user");
 
-        if (!token || !storedUser) {
-          setIsLoading(false);
-          return;
-        }
+        console.log('🔍 Auth Check - Token:', token ? 'Exists' : 'Missing', 'User:', storedUser ? 'Exists' : 'Missing');
 
-        const response = await fetch(
-          "https://tajer-backend.tajerplatform.workers.dev/api/auth/me",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${token}`
-            },
-          }
-        );
-
-        if (response.ok) {
-          const userData = await response.json();
+        if (token && storedUser) {
+          const userData = JSON.parse(storedUser);
           setUser(userData);
-          localStorage.setItem("user", JSON.stringify(userData));
-
-          if (userData.role === "ADMIN") {
-            window.location.href = "https://tajer-admin-worker.tajerplatform.workers.dev/";
-          } else if (userData.role === "MERCHANT") {
-            window.location.href = "https://tajer-jo.com/en/";
-          } 
+          
+          if (userData.role === "MERCHANT") {
+            window.location.href = "https://tajer-jo.com/";
+          }
         } else {
-          throw new Error("Token expired");
+          console.log(' No auth data found in localStorage');
         }
-      } catch  {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("user");
+      } catch (error) {
+        console.error(' Error checking auth status:', error);
+        if (error instanceof SyntaxError) {
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("user");
+        }
         setUser(null);
-        window.location.href = "/login";
       } finally {
         setIsLoading(false);
       }
@@ -71,17 +64,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuthStatus();
   }, []);
 
-  const login = (userData: User) => {
+  const login = (userData: User, token: string) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
-    localStorage.setItem("authToken", userData.token);
+    localStorage.setItem("authToken", token);
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
-    window.location.href = "/login";
+  const logout = async() => {
+    try {
+      await fetch('https://tajer-backend.tajerplatform.workers.dev/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setUser(null);
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("user");
+    }
   };
 
   return (
