@@ -42,45 +42,7 @@ export interface MerchantsResponse {
   };
 }
 
-// بيانات وهمية للبحث
-const mockMerchants: MerchantType[] = [
-  {
-    id: 1,
-    commercialName: "متجر التقنية",
-    ownerName: "أحمد محمد",
-    phone: "0791234567",
-    email: "ahmed@tech.com",
-    city: "عمان",
-    isActive: true,
-    createdAt: "2024-01-15T00:00:00.000Z",
-    deliveredOrdersCount: 25,
-    status: "active"
-  },
-  {
-    id: 2,
-    commercialName: "سوبرماركت النور",
-    ownerName: "فاطمة علي",
-    phone: "0789876543",
-    email: "fatima@nour.com",
-    city: "الزرقاء",
-    isActive: true,
-    createdAt: "2024-02-20T00:00:00.000Z",
-    deliveredOrdersCount: 18,
-    status: "active"
-  },
-  {
-    id: 3,
-    commercialName: "مقهى الرفاعي",
-    ownerName: "خالد الرفاعي",
-    phone: "0775554444",
-    email: "khaled@cafe.com",
-    city: "إربد",
-    isActive: false,
-    createdAt: "2024-03-10T00:00:00.000Z",
-    deliveredOrdersCount: 5,
-    status: "inactive"
-  }
-];
+
 
 export default function Merchant() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -95,6 +57,8 @@ export default function Merchant() {
   const [searchError, setSearchError] = useState('');
   const [searchResults, setSearchResults] = useState<MerchantType[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [selectedMerchant, setSelectedMerchant] = useState<MerchantType | null>(null);
+  const [addingMerchant, setAddingMerchant] = useState(false);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -123,67 +87,148 @@ export default function Merchant() {
     return pages;
   };
 
-  const handleSearchMerchant = () => {
-    setSearchError('');
-    
-    if (!searchPhone) {
-      setSearchError('يرجى إدخال رقم الهاتف');
-      return;
-    }
-    
-    if (searchPhone.length < 10) {
-      setSearchError('رقم الهاتف يجب أن يكون 10 رقم على الأقل');
-      return;
-    }
-    
-    if (!/^[0-9]+$/.test(searchPhone)) {
-      setSearchError('رقم الهاتف يجب أن يحتوي على أرقام فقط');
+const handleSearchMerchant = async () => {
+  setSearchError('');
+  setSearchResults([]);
+  setSelectedMerchant(null);
+
+  if (!searchPhone) {
+    setSearchError('يرجى إدخال رقم الهاتف');
+    return;
+  }
+
+  if (searchPhone.length < 10) {
+    setSearchError('رقم الهاتف يجب أن يكون 10 أرقام على الأقل');
+    return;
+  }
+
+  if (!/^[0-9]+$/.test(searchPhone)) {
+    setSearchError('رقم الهاتف يجب أن يحتوي على أرقام فقط');
+    return;
+  }
+
+  setSearchLoading(true);
+
+  try {
+    const response = await fetch(
+      `https://tajer-backend.tajerplatform.workers.dev/api/admin/merchants?search=${searchPhone}`,
+      { credentials: 'include' }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false || data.error) {
+      toast.error(data.message || 'حدث خطأ أثناء البحث عن التاجر');
+      setSearchResults([]);
       return;
     }
 
-    setSearchLoading(true);
-    
-    // محاكاة البحث مع بيانات وهمية
-    setTimeout(() => {
-      const results = mockMerchants.filter(merchant => 
-        merchant.phone.includes(searchPhone)
-      );
-      setSearchResults(results);
-      setSearchLoading(false);
-      
-      if (results.length === 0) {
-        toast.error('لم يتم العثور على تاجر بهذا الرقم');
+    let merchants: MerchantType[] = [];
+
+    if (Array.isArray(data)) {
+      merchants = data;
+    } else if (Array.isArray(data.data)) {
+      merchants = data.data;
+    } else if (Array.isArray(data.merchants)) {
+      merchants = data.merchants;
+    }
+
+    if (merchants.length === 0) {
+      toast.error('لم يتم العثور على تاجر بهذا الرقم');
+    }
+
+    setSearchResults(merchants);
+  } catch (error) {
+    console.error('Error searching merchants:', error);
+    toast.error('حدث خطأ أثناء البحث عن التاجر');
+    setSearchResults([]);
+  } finally {
+    setSearchLoading(false);
+  }
+};
+
+
+  const handleAddMerchant = async () => {
+  if (!selectedMerchant) {
+    toast.error('يرجى اختيار تاجر أولاً');
+    return;
+  }
+
+  setAddingMerchant(true);
+
+  try {
+    const response = await fetch(
+      'https://tajer-backend.tajerplatform.workers.dev/api/sales/add-merchant',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ merchant_id: selectedMerchant.id }),
       }
-    }, 1000);
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false || result.error) {
+      toast.error(result.message || 'فشل في إضافة التاجر');
+      return;
+    }
+
+    toast.success(result.message || 'تم إضافة التاجر بنجاح');
+
+    setShowAddMerchant(false);
+    setSearchPhone('');
+    setSearchError('');
+    setSearchResults([]);
+    setSelectedMerchant(null);
+
+    fetchMerchants();
+  } catch (error) {
+    console.error('Error adding merchant:', error);
+    toast.error('حدث خطأ أثناء إضافة التاجر');
+  } finally {
+    setAddingMerchant(false);
+  }
+};
+
+
+  const fetchMerchants = async () => {
+    try {
+      const response = await fetch(
+        `https://tajer-backend.tajerplatform.workers.dev/api/sales/merchants?page=${currentPage}&limit=${pageSize}&search=${searchTerm}`, 
+        { credentials: 'include' }
+      );
+      
+      if (!response.ok) {
+        throw new Error(`فشل في جلب البيانات: ${response.status}`);
+      }
+      
+      const res: MerchantsResponse = await response.json();
+      
+      if (Array.isArray(res)) {
+        setMerchantData(res);
+      } else if (Array.isArray(res.data)) {
+        setMerchantData(res.data);
+      } else {
+        setMerchantData([]);
+      }
+      
+      if (res.meta) {
+        setTotalItems(res.meta.total || 0);
+        setCurrentPage(res.meta.page || currentPage);
+        setPageSize(res.meta.per_page || pageSize);
+        setTotalPages(res.meta.last_page || 1);
+      }
+    } catch (error) {
+      console.error('Error fetching merchants:', error);
+      setMerchantData([]);
+      toast.error('حدث خطأ في جلب بيانات المتاجر');
+    }
   };
 
   useEffect(() => {
-    const fetchMerchant = async () => {
-      try {
-        const data = await fetch(
-          `https://tajer-backend.tajerplatform.workers.dev/api/sales/merchants?page=${currentPage}&limit=${pageSize}&search=${searchTerm}`, 
-          { credentials: 'include' }
-        );
-        const res: MerchantsResponse = await data.json();
-        
-        setMerchantData(Array.isArray(res.data) ? res.data : []);
-        
-        if (res.meta) {
-          setTotalItems(res.meta.total || 0);
-          setCurrentPage(res.meta.page || currentPage);
-          setPageSize(res.meta.per_page || pageSize);
-          setTotalPages(res.meta.last_page || 1);
-        }
-      } catch {
-        setMerchantData([]);
-        toast.error('حدث خطأ في جلب بيانات المتاجر');
-      }
-    };
-
     setLoading(true);
-    Promise.all([
-      fetchMerchant(),
-    ]).finally(() => setLoading(false));
+    fetchMerchants().finally(() => setLoading(false));
   }, [currentPage, pageSize, searchTerm]);
 
   return (
@@ -371,7 +416,7 @@ export default function Merchant() {
       </Card>
 
       {showAddMerchant && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-75  flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <h2 className="text-xl font-bold text-gray-900">إضافة متجر جديد</h2>
@@ -381,6 +426,7 @@ export default function Merchant() {
                   setSearchPhone('');
                   setSearchError('');
                   setSearchResults([]);
+                  setSelectedMerchant(null);
                 }}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
@@ -396,7 +442,7 @@ export default function Merchant() {
                 <div className="flex gap-3">
                   <div className="flex-1">
                     <Input
-                      placeholder="أدخل رقم الهاتف (10 رقم)"
+                      placeholder="أدخل رقم الهاتف (10 أرقام)"
                       value={searchPhone}
                       onChange={(e) => {
                         setSearchPhone(e.target.value);
@@ -424,7 +470,6 @@ export default function Merchant() {
                 </div>
               </div>
 
-              {/* نتائج البحث */}
               <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <Table>
                   <TableHeader>
@@ -434,12 +479,16 @@ export default function Merchant() {
                       <TableHead className="font-semibold text-gray-700">المدينة</TableHead>
                       <TableHead className="font-semibold text-gray-700">تاريخ الإنشاء</TableHead>
                       <TableHead className="font-semibold text-gray-700">الحالة</TableHead>
+                      <TableHead className="font-semibold text-gray-700">اختيار</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {searchResults.length > 0 ? (
                       searchResults.map(merchant => (
-                        <TableRow key={merchant.id} className="hover:bg-gray-50">
+                        <TableRow 
+                          key={merchant.id} 
+                          className={`hover:bg-gray-50 ${selectedMerchant?.id === merchant.id ? 'bg-blue-50' : ''}`}
+                        >
                           <TableCell className="font-medium text-gray-900">
                             {merchant.commercialName}
                           </TableCell>
@@ -455,11 +504,23 @@ export default function Merchant() {
                           <TableCell>
                             <GetStatusBadge isActive={merchant.isActive} />
                           </TableCell>
+                          <TableCell>
+                            <Button
+                              onClick={() => setSelectedMerchant(merchant)}
+                              className={`${
+                                selectedMerchant?.id === merchant.id 
+                                  ? 'bg-[#4c9b7a] text-white' 
+                                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                              }`}
+                            >
+                              {selectedMerchant?.id === merchant.id ? 'محدد' : 'اختر'}
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                        <TableCell colSpan={6} className="text-center py-8 text-gray-500">
                           {searchLoading ? 'جاري البحث...' : 'لم يتم العثور على أي تاجر. يرجى البحث برقم هاتف مختلف.'}
                         </TableCell>
                       </TableRow>
@@ -477,15 +538,24 @@ export default function Merchant() {
                   setSearchPhone('');
                   setSearchError('');
                   setSearchResults([]);
+                  setSelectedMerchant(null);
                 }}
               >
                 إلغاء
               </Button>
               <Button 
+                onClick={handleAddMerchant}
                 className="bg-[#de703f] hover:bg-[#de703f]/90 text-white"
-                disabled={searchResults.length === 0}
+                disabled={!selectedMerchant || addingMerchant}
               >
-                إضافة المتجر المحدد
+                {addingMerchant ? (
+                  <>
+                    <Loader2 className="h-4 w-4 ml-2 animate-spin" />
+                    جاري الإضافة...
+                  </>
+                ) : (
+                  'إضافة المتجر المحدد'
+                )}
               </Button>
             </div>
           </div>
