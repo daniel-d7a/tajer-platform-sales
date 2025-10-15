@@ -36,7 +36,6 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
 
   return (
     <div className="min-h-screen" dir="rtl">
-      {/* Mobile sidebar with better animation */}
       <div
         className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ease-in-out ${
           sidebarOpen ? 'opacity-100 visible' : 'opacity-0 invisible delay-200'
@@ -109,7 +108,6 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
         </div>
       </div>
 
-      {/* Desktop Sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:right-0 lg:z-50 lg:flex lg:w-70 lg:flex-col">
         <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 py-4 shadow-lg">
           <div className="flex items-center justify-center h-20">
@@ -141,7 +139,6 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
                 );
               })}
               
-              {/* Settings and Logout at the bottom */}
               <div className="mt-auto pt-4 space-y-2 border-t border-gray-200">
                 <li>
                   <Link
@@ -171,7 +168,6 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="lg:pr-70">
         <div className=" top-0 z-40 flex h-16 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
           <button

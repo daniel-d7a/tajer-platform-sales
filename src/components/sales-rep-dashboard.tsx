@@ -141,8 +141,8 @@ export function SalesRepDashboard() {
                 <Link2 className="h-5 w-5" />
                 رابط الإحالة الخاص بك
               </CardTitle>
-              <CardDescription className='font-simibold'>
-                شارك هذا الرابط لتحصل على عمولة عن كل متجر يقوم بطلبه الأول
+              <CardDescription className='font-simibold font-bold'>
+                شارك هذا الرابط لتحصل على عمولة عن كل متجر يقوم بطلبه الأول!
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6 ">
@@ -171,7 +171,7 @@ export function SalesRepDashboard() {
                   <DialogTrigger asChild>
                     <Button
                       variant="outline"
-                      className="border-gray-300 shrink-0 bg-transparent"
+                      className="border-gray-400 shrink-0 bg-transparent cursor-pointer hover:bg-gray-300"
                     >
                       <QrCode className="h-4 w-4 ml-2" />
                       رمز QR
@@ -192,8 +192,6 @@ export function SalesRepDashboard() {
               </div>
             </CardContent>
           </Card>
-
-          {/* Key Metrics */}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card className="border-l-4 border-l-[#4c9b7a] shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -210,13 +208,11 @@ export function SalesRepDashboard() {
                   </div>
                   ) : (
                   overviewData?.registeredMerchantsCount ?? 0
-
                   )}                  
                 </div>
-                <p className="text-sm text-gray-600">متجر مسجل عبر رابطك</p>
+                <p className="text-sm text-gray-600">متاجر مسجلين عبر رابطك</p>
               </CardContent>
             </Card>
-
             <Card className="border-l-4 border-l-[#de703f] shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-gray-700">
@@ -234,10 +230,9 @@ export function SalesRepDashboard() {
                   overviewData?.activeMerchantsCount ?? 0
                   )}       
                 </div>
-                <p className="text-sm text-gray-600">متجر قام بطلبات</p>
+                <p className="text-sm text-gray-600">متاجر قامت بطلبات</p>
               </CardContent>
             </Card>
-
             <Card className="border-l-4 border-l-green-500 shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-gray-700">
@@ -252,7 +247,7 @@ export function SalesRepDashboard() {
                     <Loader2 className="h-8 w-8 text-[#4c9b7a] animate-spin" />
                   </div>
                   ) : (
-                  overviewData?.totalCommission ?? 0
+                  overviewData?.totalCommission.toFixed(2) ?? 0
                   )}       
                 </div>
                 <p className="text-sm text-gray-600">
@@ -262,9 +257,8 @@ export function SalesRepDashboard() {
             </Card>
           </div>
             <Merchant/>
-        
         </div>
       </main>
     </div>
   );
-}
+};

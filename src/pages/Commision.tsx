@@ -47,7 +47,7 @@ export default function Commission() {
                 عمولاتك
               </CardTitle>
               <CardDescription>
-                إجمالي العمولات: <span className="font-bold text-[#4c9b7a]">{totalCommission} دينار</span>
+                إجمالي العمولات: <span className="font-bold text-[#4c9b7a]">{totalCommission.toFixed(2)} د.أ</span>
               </CardDescription>
             </div>
           </div>
@@ -79,8 +79,8 @@ export default function Commission() {
                     <TableCell className="font-medium text-gray-900">
                       #{commission.id}
                     </TableCell>
-                    <TableCell className="font-medium text-green-600">
-                      {commission.amount} دينار
+                    <TableCell className="font-medium text-green-600 font-bold ">
+                      {commission.amount.toFixed(2)} د.أ
                     </TableCell>
                     <TableCell className="text-gray-700">
                       {commission.createdAt 

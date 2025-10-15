@@ -244,15 +244,9 @@ const handleSearchMerchant = async () => {
                 إدارة وتتبع جميع المتاجر المسجلة عبر رابط الإحالة الخاص بك
               </CardDescription>
             </div>
-            <div className="flex items-center space-x-2 space-x-reverse">
-              <Button 
-                onClick={() => setShowAddMerchant(true)}
-                className="bg-[#de703f] hover:bg-[#de703f]/90 text-white"
-              >
-                <Plus className="h-4 w-4 ml-2" />
-                إضافة متجر
-              </Button>
-              <div className="relative">
+            <div className="flex items-center space-x-2 gap-3">
+            
+              <div className="relative cursor-pointer">
                 <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="البحث في المتاجر..."
@@ -261,6 +255,13 @@ const handleSearchMerchant = async () => {
                   className="pr-10 w-64 border-gray-300 focus:border-[#4c9b7a] focus:ring-[#4c9b7a]"
                 />
               </div>
+                <Button 
+                onClick={() => setShowAddMerchant(true)}
+                className="bg-[#de703f] hover:bg-[#de703f]/90 text-white cursor-pointer"
+              >
+                <Plus className="h-4 w-4 ml-2" />
+                إضافة متجر
+              </Button>
             </div>
           </div>
         </CardHeader>
@@ -428,7 +429,7 @@ const handleSearchMerchant = async () => {
                   setSearchResults([]);
                   setSelectedMerchant(null);
                 }}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -458,7 +459,7 @@ const handleSearchMerchant = async () => {
                   <Button
                     onClick={handleSearchMerchant}
                     disabled={searchLoading}
-                    className="bg-[#de703f] hover:bg-[#de703f]/90 text-white whitespace-nowrap"
+                    className="bg-[#de703f] hover:bg-[#de703f]/90 text-white whitespace-nowrap cursor-pointer"
                   >
                     {searchLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -507,7 +508,7 @@ const handleSearchMerchant = async () => {
                           <TableCell>
                             <Button
                               onClick={() => setSelectedMerchant(merchant)}
-                              className={`${
+                              className={`cursor-pointer ${
                                 selectedMerchant?.id === merchant.id 
                                   ? 'bg-[#4c9b7a] text-white' 
                                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -533,6 +534,7 @@ const handleSearchMerchant = async () => {
             <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
               <Button
                 variant="outline"
+                className='cursor-pointer'
                 onClick={() => {
                   setShowAddMerchant(false);
                   setSearchPhone('');
@@ -545,7 +547,7 @@ const handleSearchMerchant = async () => {
               </Button>
               <Button 
                 onClick={handleAddMerchant}
-                className="bg-[#de703f] hover:bg-[#de703f]/90 text-white"
+                className="bg-[#de703f] hover:bg-[#de703f]/90 text-white cursor-pointer"
                 disabled={!selectedMerchant || addingMerchant}
               >
                 {addingMerchant ? (

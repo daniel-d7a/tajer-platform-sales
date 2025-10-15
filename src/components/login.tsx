@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate } from 'react-router-dom'; 
 import toast from 'react-hot-toast';
 import { Lock, Smartphone } from 'lucide-react';
 
@@ -53,11 +53,11 @@ export default function Login() {
         toast.success('تم تسجيل الدخول بنجاح!');
         
         if (data.user.role === "MERCHANT") {
-          window.location.href = "https://tajer-jo.com/en/";
+          window.location.href = "https://tajer-jo.com/";
         } else if (data.user.role === "SALES_REP") {
-          navigate({ to: '/' });
+          navigate('/');
         } else {
-          navigate({ to: '/' });
+          navigate('/');
         }
       } else {
         throw new Error('بيانات الاستجابة غير مكتملة');
@@ -112,6 +112,7 @@ export default function Login() {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  dir='rtl'
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}

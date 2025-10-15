@@ -23,7 +23,7 @@ export default function RegisterSalesReps() {
     city: '',
     area: '',
     password: '',
-    confirmPassword: '', // إضافة حقل تأكيد كلمة المرور
+    confirmPassword: '',
     termsAccepted: false,
   });
 
@@ -34,7 +34,7 @@ export default function RegisterSalesReps() {
     city: '',
     area: '',
     password: '',
-    confirmPassword: '', // إضافة خطأ لتأكيد كلمة المرور
+    confirmPassword: '',
     termsAccepted: '',
   });
 
@@ -73,7 +73,7 @@ export default function RegisterSalesReps() {
       city: '',
       area: '',
       password: '',
-      confirmPassword: '', // التحقق من تأكيد كلمة المرور
+      confirmPassword: '', 
       termsAccepted: '',
     };
 
@@ -101,7 +101,6 @@ export default function RegisterSalesReps() {
       newErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
     }
 
-    // التحقق من تطابق كلمة المرور
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'كلمة المرور غير متطابقة';
     }
@@ -288,7 +287,6 @@ export default function RegisterSalesReps() {
               {errors.username && <div className="text-red-600 text-sm">{errors.username}</div>}
             </div>
 
-            {/* رقم الهاتف */}
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">رقم الهاتف</label>
@@ -314,7 +312,6 @@ export default function RegisterSalesReps() {
                 {errors.phone && <div className="text-red-600 text-sm">{errors.phone}</div>}
               </div>
               
-              {/* كود التحقق */}
               {isVerifying && (
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">كود التحقق</label>
@@ -332,7 +329,6 @@ export default function RegisterSalesReps() {
               )}
             </div>
 
-            {/* الموقع */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-medium text-gray-700">الموقع</h3>
@@ -403,7 +399,6 @@ export default function RegisterSalesReps() {
               </div>
             </div>
 
-            {/* كلمة المرور وتأكيدها */}
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">كلمة المرور</label>
@@ -501,4 +496,4 @@ export default function RegisterSalesReps() {
       </div>
     </div>
   );
-}
+};
