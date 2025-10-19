@@ -172,9 +172,8 @@ const handleSearchMerchant = async () => {
     if (!response.ok || result.success === false || result.error) {
       toast.error(result.message || 'فشل في إضافة التاجر');
       return;
-    }
-
-    toast.success(result.message || 'تم إضافة التاجر بنجاح');
+    };
+    toast.success(result.message || ' تم إضافة التاجر لقائمه الإنتظار ');
 
     setShowAddMerchant(false);
     setSearchPhone('');
@@ -415,7 +414,6 @@ const handleSearchMerchant = async () => {
           </>
         )}
       </Card>
-
       {showAddMerchant && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
@@ -434,7 +432,6 @@ const handleSearchMerchant = async () => {
                 <X className="h-6 w-6" />
               </button>
             </div>
-            
             <div className="p-6">
               <div className="mb-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">

@@ -56,7 +56,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // دالة للتخزين المحلي
   const storage = {
     setToken: (token: string) => {
       localStorage.setItem("authToken", token);
