@@ -148,12 +148,12 @@ export function SalesRepDashboard() {
             <CardContent className="pt-6 ">
               <div className="flex items-center space-x-3 mb-4 flex-col gap-2 md:flex-row">
                 <Input
-                  value={`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`}
+                  value={`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`}
                   readOnly
                   className="font-mono text-sm border-gray-300 focus:border-[#4c9b7a] focus:ring-[#4c9b7a] bg-gray-50"
                 />
                 <Button
-                  onClick={() => copyToClipboard(`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`)}
+                  onClick={() => copyToClipboard(`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`)}
                   variant="outline"
                   className="border-[#de703f] text-[#de703f] hover:bg-[#de703f] hover:text-white shrink-0 cursor-pointer"
                 >
@@ -161,7 +161,7 @@ export function SalesRepDashboard() {
                   نسخ
                 </Button>
                 <Button
-                  onClick={() => shareOnWhatsApp(`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`)}
+                  onClick={() => shareOnWhatsApp(`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`)}
                   className="bg-[#4c9b7a] hover:bg-[#4c9b7a]/90 text-white shrink-0 cursor-pointer"
                 >
                   <MessageCircle className="h-4 w-4 ml-2" />
@@ -185,7 +185,7 @@ export function SalesRepDashboard() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="flex justify-center py-5">
-                      <QRCodeGenerator value={`https://tajer-jo.com/en/register?referredByRepId=${data?.id ?? ''}`} />
+                      <QRCodeGenerator value={`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`} />
                     </div>
                   </DialogContent>
                 </Dialog>
