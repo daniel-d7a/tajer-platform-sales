@@ -146,7 +146,7 @@ export function SalesRepDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6 ">
-              <div className="flex items-center space-x-3 mb-4 flex-col gap-2 md:flex-row">
+              <div className="flex items-center  mb-4  flex-col gap-2 md:flex-row">
                 <Input
                   value={`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`}
                   readOnly
@@ -155,14 +155,14 @@ export function SalesRepDashboard() {
                 <Button
                   onClick={() => copyToClipboard(`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`)}
                   variant="outline"
-                  className="border-[#de703f] text-[#de703f] hover:bg-[#de703f] hover:text-white shrink-0 cursor-pointer"
+                  className="border-[#de703f] text-[#de703f] hover:bg-[#de703f] hover:text-white shrink-0 w-full lg:w-auto cursor-pointer"
                 >
                   <Copy className="h-4 w-4 ml-2" />
                   نسخ
                 </Button>
                 <Button
                   onClick={() => shareOnWhatsApp(`https://tajer-jo.com/register?referredByRepId=${data?.id ?? ''}`)}
-                  className="bg-[#4c9b7a] hover:bg-[#4c9b7a]/90 text-white shrink-0 cursor-pointer"
+                  className="bg-[#4c9b7a] hover:bg-[#4c9b7a]/90 text-white shrink-0 w-full lg:w-auto cursor-pointer"
                 >
                   <MessageCircle className="h-4 w-4 ml-2" />
                   واتساب
@@ -171,7 +171,7 @@ export function SalesRepDashboard() {
                   <DialogTrigger asChild>
                     <Button
                       variant="outline"
-                      className="border-gray-400 shrink-0 bg-transparent cursor-pointer hover:bg-gray-300"
+                      className="border-gray-400 shrink-0 bg-transparent cursor-pointer w-full  lg:w-auto hover:bg-gray-300"
                     >
                       <QrCode className="h-4 w-4 ml-2" />
                       رمز QR
