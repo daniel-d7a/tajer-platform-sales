@@ -233,12 +233,12 @@ export function SalesRepDashboard() {
                 <p className="text-sm text-gray-600">متاجر قامت بطلبات</p>
               </CardContent>
             </Card>
-            <Card className="border-l-4 border-l-green-500 shadow-sm bg-white">
+            <Card className="border-l-4 border-l-[#4c9b7a] shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-gray-700">
                   إجمالي العمولة
                 </CardTitle>
-                <DollarSign className="h-5 w-5 text-green-500" />
+                <DollarSign className="h-5 w-5 text-[#4c9b7a]" />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold text-gray-900 mb-1">
