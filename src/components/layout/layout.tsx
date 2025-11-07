@@ -41,14 +41,14 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
     <div className="min-h-screen bg-gray-50" dir="rtl">
       {/* Mobile sidebar */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden ${sidebarOpen ? "block" : "hidden"}`}
+        className={`fixed inset-0 z-50 lg:hidden  ${sidebarOpen ? "block" : "hidden"}`}
       >
         <div
-          className="fixed inset-0 bg-gray-600 bg-opacity-75"
+          className="fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto"
           onClick={() => setSidebarOpen(false)}
         />
-        <div className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col bg-white shadow-xl">
-          <div className="flex h-16 items-center justify-between px-4 border-b border-gray-200">
+        <div className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col bg-white shadow-xl overflow-y-auto scroll-smooth">
+          <div className="flex h-16 items-center justify-between px-4">
             <img
               className="h-12 w-auto"
               src="/tajer-logo.svg"
@@ -61,49 +61,47 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
               <X className="h-6 w-6" />
             </button>
           </div>
-          <nav className="flex flex-1 flex-col px-2 py-4">
-            <div className="space-y-1">
-              {navigation.map((item) => {
-                const isActive = location.pathname === item.href;
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
-                      isActive
-                        ? "bg-[#4c9b7a] text-white shadow-md"
-                        : "text-gray-600 hover:bg-[#de703f] hover:text-white"
-                    }`}
-                  >
-                    <item.icon className="ml-3 h-5 w-5 flex-shrink-0" />
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </div>
+          <nav className="flex-1 space-y-1 px-2 py-4">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors duration-150 ${
+                    isActive
+                      ? "bg-[hsl(var(--primary-10))] text-[hsl(var(--primary))]"
+                      : "text-gray-600 hover:bg-[hsl(var(--secondary-10))] hover:text-[hsl(var(--secondary))]"
+                  }`}
+                >
+                  <item.icon className="ml-3 h-6 w-6 flex-shrink-0" />
+                  {item.name}
+                </Link>
+              );
+            })}
             
-            <div className="mt-auto pt-4 space-y-1 border-t border-gray-200">
-              <Link
-                to="/profile"
-                onClick={() => setSidebarOpen(false)}
-                className={`group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
-                  location.pathname === '/profile'
-                    ? "bg-[#4c9b7a] text-white shadow-md"
-                    : "text-gray-600 hover:bg-[#de703f] hover:text-white"
-                }`}
-              >
-                <Settings className="ml-3 h-5 w-5 flex-shrink-0" />
-                الإعدادات
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="group flex items-center w-full px-3 py-3 text-sm font-medium rounded-lg text-red-600 hover:bg-red-50 transition-all duration-200 cursor-pointer"
-              >
-                <LogOut className="ml-3 h-5 w-5 flex-shrink-0" />
-                تسجيل الخروج
-              </button>
-            </div>
+            {/* Profile Link */}
+            <Link
+              to="/profile"
+              onClick={() => setSidebarOpen(false)}
+              className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors duration-150 ${
+                location.pathname === '/profile'
+                  ? "bg-[hsl(var(--primary-10))] text-[hsl(var(--primary))]"
+                  : "text-gray-600 hover:bg-[hsl(var(--secondary-10))] hover:text-[hsl(var(--secondary))]"
+              }`}
+            >
+              <Settings className="ml-3 h-6 w-6 flex-shrink-0" />
+              الإعدادات
+            </Link>
+            
+            <button
+              onClick={handleLogout}
+              className="group flex items-center w-full px-2 py-2 text-sm font-medium rounded-md text-red-600 hover:bg-red-50 transition-colors duration-150 cursor-pointer"
+            >
+              <LogOut className="ml-3 h-6 w-6 flex-shrink-0" />
+              تسجيل الخروج
+            </button>
           </nav>
         </div>
       </div>
@@ -120,11 +118,12 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
             }`}>
               {!isCollapsed && (
                 <img
-                  className="h-12 w-auto"
+                  className="h-12 w-auto transition-all duration-300"
                   src="/tajer-logo.svg"
                   alt="Tajer Logo"
                 />
               )}
+             
               {!isCollapsed && (
                 <button
                   onClick={() => setIsCollapsed(!isCollapsed)}
@@ -157,14 +156,14 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
                       <li key={item.name}>
                         <Link
                           to={item.href}
-                          className={`group flex items-center rounded-lg p-3 text-sm font-semibold transition-all duration-200 ${
+                          className={`group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-colors duration-150 ${
                             isActive
-                              ? "bg-[#4c9b7a] text-white shadow-md"
-                              : "text-gray-700 hover:bg-[#de703f] hover:text-white"
+                              ? "bg-[hsl(var(--primary-10))] text-[hsl(var(--primary))]"
+                              : "text-gray-700 hover:bg-[hsl(var(--secondary-10))] hover:text-[hsl(var(--secondary))]"
                           } ${isCollapsed ? 'justify-center' : 'gap-x-3'}`}
                           title={isCollapsed ? item.name : ''}
                         >
-                          <item.icon className="h-5 w-5 shrink-0" />
+                          <item.icon className="h-6 w-6 shrink-0" />
                           {!isCollapsed && (
                             <span className="transition-opacity duration-200">
                               {item.name}
@@ -175,38 +174,38 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
                     );
                   })}
                   
-                  <div className="mt-auto pt-4 space-y-1 border-t border-gray-200">
-                    <li>
-                      <Link
-                        to="/profile"
-                        className={`group flex items-center rounded-lg p-3 text-sm font-semibold transition-all duration-200 ${
-                          location.pathname === '/profile'
-                            ? "bg-[#4c9b7a] text-white shadow-md"
-                            : "text-gray-700 hover:bg-[#de703f] hover:text-white"
-                        } ${isCollapsed ? 'justify-center' : 'gap-x-3'}`}
-                        title={isCollapsed ? 'الإعدادات' : ''}
-                      >
-                        <Settings className="h-5 w-5 shrink-0" />
-                        {!isCollapsed && (
-                          <span className="transition-opacity duration-200">الإعدادات</span>
-                        )}
-                      </Link>
-                    </li>
-                    <li>
-                      <button
-                        onClick={handleLogout}
-                        className={`group flex items-center rounded-lg p-3 text-sm font-semibold text-red-600 hover:bg-red-50 w-full transition-all duration-200 cursor-pointer ${
-                          isCollapsed ? 'justify-center' : 'gap-x-3'
-                        }`}
-                        title={isCollapsed ? 'تسجيل الخروج' : ''}
-                      >
-                        <LogOut className="h-5 w-5 shrink-0" />
-                        {!isCollapsed && (
-                          <span className="transition-opacity duration-200">تسجيل الخروج</span>
-                        )}
-                      </button>
-                    </li>
-                  </div>
+                  {/* Profile Link */}
+                  <li>
+                    <Link
+                      to="/profile"
+                      className={`group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-colors duration-150 ${
+                        location.pathname === '/profile'
+                          ? "bg-[hsl(var(--primary-10))] text-[hsl(var(--primary))]"
+                          : "text-gray-700 hover:bg-[hsl(var(--secondary-10))] hover:text-[hsl(var(--secondary))]"
+                      } ${isCollapsed ? 'justify-center' : 'gap-x-3'}`}
+                      title={isCollapsed ? 'الإعدادات' : ''}
+                    >
+                      <Settings className="h-6 w-6 shrink-0" />
+                      {!isCollapsed && (
+                        <span className="transition-opacity duration-200">الإعدادات</span>
+                      )}
+                    </Link>
+                  </li>
+                  
+                  <li>
+                    <button
+                      onClick={handleLogout}
+                      className={`group flex items-center rounded-md p-2 text-sm leading-6 font-semibold text-red-600 hover:bg-red-50 w-full transition-colors duration-150 cursor-pointer ${
+                        isCollapsed ? 'justify-center' : 'gap-x-3'
+                      }`}
+                      title={isCollapsed ? 'تسجيل الخروج' : ''}
+                    >
+                      <LogOut className="h-6 w-6 shrink-0" />
+                      {!isCollapsed && (
+                        <span className="transition-opacity duration-200">تسجيل الخروج</span>
+                      )}
+                    </button>
+                  </li>
                 </ul>
               </li>
             </ul>
@@ -219,8 +218,7 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
         isCollapsed ? 'lg:pr-20' : 'lg:pr-72'
       }`}>
         {/* Top bar */}
-        <div className=" top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
-          {/* Mobile menu button */}
+        <div className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
           <button
             type="button"
             className="-m-2.5 p-2.5 text-gray-700 lg:hidden hover:text-gray-500 cursor-pointer"
@@ -228,10 +226,7 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
           >
             <Menu className="h-6 w-6" />
           </button>
-
-          {/* Toggle button for desktop when sidebar is collapsed */}
-         
-        
+          
           <div className="flex flex-1 items-center justify-between gap-x-4">
             <div className="text-right">
               <h2 className="text-lg sm:text-xl font-bold text-gray-900">
@@ -242,7 +237,7 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
               </p>
             </div>
 
-            <div className="hidden sm:flex items-center gap-x-2 text-gray-700 hover:text-[#4c9b7a]">
+            <div className="hidden sm:flex items-center gap-x-2 text-gray-700 hover:text-[hsl(var(--primary))] transition-colors duration-150">
               <User className="w-4 h-4" />
               <span className="text-sm font-medium">{data?.commercialName ?? '---'}</span>
             </div>
@@ -250,7 +245,7 @@ const RepLayout: React.FC<RepLayoutProps> = ({ children }) => {
         </div>
 
         {/* Page content */}
-        <main className="py-6 sm:py-8">
+        <main className="py-10">
           <div className="px-4 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
