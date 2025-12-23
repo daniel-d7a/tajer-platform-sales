@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 interface User {
   id: string;
@@ -30,28 +30,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const hasCheckedAuth = useRef(false);
 
-  const validateToken = async (token: string): Promise<{ isValid: boolean; userData?: User }> => {
+  const validateToken = async (
+    token: string
+  ): Promise<{ isValid: boolean; userData?: User }> => {
     try {
-      
-      const response = await fetch('https://tajer-backend.tajerplatform.workers.dev/api/auth/me', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include'
-      });
+      const response = await fetch(
+        "https://tajer-platform-api.eyadabdou862.workers.dev/api/auth/me",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
 
       if (response.ok) {
         const userData = await response.json();
-        console.log(' Token is valid, user data:', userData);
+        console.log(" Token is valid, user data:", userData);
         return { isValid: true, userData };
       } else {
-        console.log(' Token validation failed, status:', response.status);
+        console.log(" Token validation failed, status:", response.status);
         return { isValid: false };
       }
     } catch (error) {
-      console.error(' Token validation error:', error);
+      console.error(" Token validation error:", error);
       return { isValid: false };
     }
   };
@@ -77,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearAuth: () => {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
-    }
+    },
   };
 
   useEffect(() => {
@@ -86,43 +90,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const checkAuthStatus = async () => {
       try {
-        
         const token = storage.getToken();
         const storedUser = storage.getUser();
 
-
-
         if (token && storedUser) {
-          console.log(' Validating existing token...');
+          console.log(" Validating existing token...");
           const { isValid, userData } = await validateToken(token);
-          
+
           if (isValid && userData) {
-            console.log('User authenticated:', userData.name);
+            console.log("User authenticated:", userData.name);
             setUser(userData);
             storage.setUser(userData);
-            
+
             if (userData.role === "MERCHANT") {
-              console.log(' Redirecting merchant to homepage...');
+              console.log(" Redirecting merchant to homepage...");
               window.location.href = "https://tajer-jo.com/";
-              return; 
+              return;
             }
           } else {
-            console.log(' Token invalid, clearing auth...');
+            console.log(" Token invalid, clearing auth...");
             storage.clearAuth();
             setUser(null);
           }
         } else {
-          console.log(' No valid auth data found');
+          console.log(" No valid auth data found");
           storage.clearAuth();
           setUser(null);
         }
       } catch (error) {
-        console.error(' Error checking auth status:', error);
+        console.error(" Error checking auth status:", error);
         storage.clearAuth();
         setUser(null);
       } finally {
         setIsLoading(false);
-        console.log('🏁 Auth check completed');
+        console.log("🏁 Auth check completed");
       }
     };
 
@@ -131,26 +132,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (userData: User, token: string) => {
     try {
-      
       const { isValid } = await validateToken(token);
       if (!isValid) {
-        throw new Error('Invalid token');
+        throw new Error("Invalid token");
       }
 
       setUser(userData);
       storage.setUser(userData);
       storage.setToken(token);
-      
-      console.log(' Login successful');
+
+      console.log(" Login successful");
 
       if (userData.role === "MERCHANT") {
-        console.log(' Redirecting merchant after login...');
+        console.log(" Redirecting merchant after login...");
         setTimeout(() => {
           window.location.href = "https://tajer-jo.com/";
         }, 100);
       }
     } catch (error) {
-      console.error(' Login error:', error);
+      console.error(" Login error:", error);
       storage.clearAuth();
       setUser(null);
       throw error;
@@ -159,22 +159,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      console.log('🚪 Logging out...');
-      
+      console.log("🚪 Logging out...");
+
       const token = storage.getToken();
-      
+
       if (token) {
-        await fetch('https://tajer-backend.tajerplatform.workers.dev/api/auth/logout', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-          credentials: 'include'
-        });
-        console.log(' Logout API call successful');
+        await fetch(
+          "https://tajer-platform-api.eyadabdou862.workers.dev/api/auth/logout",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          }
+        );
+        console.log(" Logout API call successful");
       }
     } catch (error) {
-      console.error(' Logout API error:', error);
+      console.error(" Logout API error:", error);
     } finally {
       setUser(null);
       storage.clearAuth();
@@ -182,24 +185,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value: AuthContextType = {
-    user, 
-    isLoading, 
+    user,
+    isLoading,
     isAuthenticated: !!user,
-    login, 
-    logout 
+    login,
+    logout,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
